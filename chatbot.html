@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pomodoro Chatbot</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        nav {
+            background: #333;
+            padding: 15px;
+            text-align: center;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 12px;
+            font-size: 16px;
+        }
+        nav a:hover {
+            color: #ff7043;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #ff7043;
+            margin-bottom: 30px;
+        }
+        #chatBox {
+            border: 1px solid #ddd;
+            height: 400px;
+            padding: 15px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border-radius: 6px;
+        }
+        .userMsg {
+            background: #e3f2fd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 8px 0;
+            text-align: right;
+        }
+        .botMsg {
+            background: #ffebe0;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin: 8px 0;
+            text-align: left;
+        }
+        .inputArea {
+            display: flex;
+            gap: 10px;
+        }
+        #userInput {
+            flex: 1;
+            padding: 12px;
+            font-size: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        #sendBtn {
+            padding: 12px 24px;
+            background: #ff7043;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        #sendBtn:hover {
+            background: #e66038;
+        }
+    </style>
+</head>
+<body>
+    <!-- 网站导航栏 -->
+    <nav>
+        <a href=" ">Home</a >
+        <a href="video.html">Video Study</a >
+        <a href="resources.html">Resources</a >
+        <a href="chatbot.html">Chatbot</a >
+        <a href="about.html">About Us</a >
+    </nav>
+
+    <div class="container">
+        <h1>Pomodoro Technique Helper Chatbot</h1>
+        <div id="chatBox"></div>
+        <div class="inputArea">
+            <input type="text" id="userInput" placeholder="Type your question about Pomodoro...">
+            <button id="sendBtn">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // 25组标准问答，语法完全合规无报错
+        const replyLibrary = {
+            "what is pomodoro technique": "The Pomodoro Technique is a simple time management method invented by Francesco Cirillo to reduce distraction and boost study efficiency.",
+            "who created pomodoro": "Francesco Cirillo invented the Pomodoro Technique in the late 1980s when he used a tomato-shaped kitchen timer during his university study.",
+            "how long is one pomodoro session": "A single Pomodoro work session lasts exactly 25 minutes of fully focused work without interruption.",
+            "what should i do during pomodoro time": "You need to focus on one single task, turn off phone notifications and avoid browsing social media during the 25-minute work period.",
+            "how long is the short break": "After finishing one 25-minute Pomodoro, you take a short 5-minute break to relax your eyes and body.",
+            "what can i do in short break": "You can drink water, stretch your body, walk around or look out the window to rest your eyes, do not start entertainment activities.",
+            "what is long break pomodoro": "The long break is a longer rest period after completing four continuous Pomodoro cycles.",
+            "how long is pomodoro long break": "The long break lasts between 15 and 30 minutes to fully restore your energy for the next round of work.",
+            "how many pomodoros before long break": "You need to finish 4 complete 25-minute Pomodoro sessions before taking a long break.",
+            "can i split my task into small pomodoros": "Yes, dividing large heavy tasks into small 25-minute Pomodoro units makes heavy work much easier to finish.",
+            "what if i get distracted during pomodoro": "If you get distracted, write down the distracting thought on paper and continue your task until the 25 minutes end.",
+            "can i use pomodoro for gaming": "Pomodoro is designed for productive tasks like studying, writing and working, it is not recommended for entertainment.",
+            "is pomodoro good for students": "Definitely. Pomodoro helps students avoid procrastination and maintain stable focus during homework and revision.",
+            "can i skip the short break": "Skipping short breaks will cause mental fatigue and reduce your later work efficiency, so breaks are essential.",
+            "what tools do i need for pomodoro": "You only need a timer (mobile app, desktop timer or physical clock) and a notebook to record tasks and distractions.",
+            "how to start pomodoro for beginners": "First list your daily tasks, set a 25-minute timer, focus on one task, take 5-minute breaks and repeat four times for a long rest.",
+            "can pomodoro cure procrastination": "It effectively relieves procrastination by breaking huge scary tasks into short, easy-to-finish 25-minute units.",
+            "what tasks fit pomodoro method": "Reading, essay writing, language memorization, coding and office paperwork are all perfect tasks for Pomodoro.",
+            "what tasks are not suitable for pomodoro": "Long creative brainstorming that needs continuous flow or simple repetitive mechanical housework do not fit well.",
+            "can i adjust pomodoro time length": "The standard rule is 25 minutes, but you can change it to 30 or 20 minutes based on your personal concentration ability.",
+            "should i count finished pomodoros every day": "Tracking your daily finished Pomodoros lets you clearly see your productivity progress and motivate yourself.",
+            "what if i finish the task before pomodoro ends": "You can use the remaining time to review your work or prepare materials for your next task.",
+            "is pomodoro helpful for online learning": "Yes, it prevents you from wandering to other websites while attending online classes or watching learning videos.",
+            "can i use pomodoro at work": "Office workers widely use Pomodoro to avoid burnout and improve work output in busy working hours.",
+            "what is the biggest advantage of pomodoro": "Its biggest strength is balancing focused work and proper rest, preventing mental exhaustion and long-term study burnout.",
+            "default": "Sorry, I do not have information about that yet. You can ask me questions about Pomodoro rules, timing and usage tips."
+        };
+
+        // 获取页面元素
+        const chatBox = document.getElementById('chatBox');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+
+        // 发送消息函数
+        function sendMessage() {
+            let inputText = userInput.value.trim().toLowerCase();
+            if (!inputText) return;
+
+            // 展示用户消息
+            chatBox.innerHTML += `<div class="userMsg">You: ${userInput.value}</div>`;
+            userInput.value = "";
+
+            // 匹配回答
+            let reply = replyLibrary[inputText] || replyLibrary["default"];
+            setTimeout(() => {
+                chatBox.innerHTML += `<div class="botMsg">Bot: ${reply}</div>`;
+                // 滚动到底部
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 300);
+        }
+
+        // 点击发送按钮触发
+        sendBtn.addEventListener('click', sendMessage);
+        // 回车直接发送
+        userInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
